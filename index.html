@@ -1070,8 +1070,15 @@ function renderCart(){
 }
 const hmTrack=(event,params={})=>{try{if(typeof gtag==='function')gtag('event',event,params);}catch(_){}};
 let hmCheckoutStarted=false,hmContactStarted=false;
+const hmSeen=new Set();
+const hmOnce=(event,params={})=>{if(!hmSeen.has(event)){hmSeen.add(event);hmTrack(event,params);}};
+const hmForm=el('hm-order-form');
+if('IntersectionObserver' in window){const observer=new IntersectionObserver(records=>{if(records.some(r=>r.isIntersecting)){hmOnce('calculator_view');observer.disconnect();}},{threshold:0.05});observer.observe(hmForm);}
+hmForm.addEventListener('click',()=>hmOnce('calculator_interaction'));
+el('hm-product-picker')?.addEventListener('close',()=>hmTrack('product_picker_closed'));
+
 const hmItems=()=>entries().map(([id,quantity])=>({item_id:id,item_name:names[id],price:prices[id],quantity}));
-function changeCart(id,delta){const before=cart[id]||0;cart[id]=Math.max(0,Math.min(30,(cart[id]||0)+delta));const added=(cart[id]||0)-before;if(!cart[id])delete cart[id];if(added>0){hmTrack('add_to_cart',{currency:'AUD',value:prices[id]*added,items:[{item_id:id,item_name:names[id],price:prices[id],quantity:added}]});if(!hmCheckoutStarted){hmCheckoutStarted=true;hmTrack('begin_checkout',{currency:'AUD',value:cartSubtotal(),items:hmItems()});}}if(!entries().length){hmCheckoutStarted=false;hmContactStarted=false;}renderCart();update();if(!entries().length){status.textContent='';}else if(delta<0){status.textContent='Your order has been updated.';}}
+function changeCart(id,delta){const before=cart[id]||0;cart[id]=Math.max(0,Math.min(30,(cart[id]||0)+delta));const added=(cart[id]||0)-before;if(!cart[id])delete cart[id];if(added<0)hmTrack('remove_from_cart',{currency:'AUD',value:prices[id]*(-added),items:[{item_id:id,item_name:names[id],price:prices[id],quantity:-added}]});if(added>0){hmTrack('add_to_cart',{currency:'AUD',value:prices[id]*added,items:[{item_id:id,item_name:names[id],price:prices[id],quantity:added}]});if(!hmCheckoutStarted){hmCheckoutStarted=true;hmTrack('begin_checkout',{currency:'AUD',value:cartSubtotal(),items:hmItems()});}}if(!entries().length){hmCheckoutStarted=false;hmContactStarted=false;}renderCart();update();if(!entries().length){status.textContent='';}else if(delta<0){status.textContent='Your order has been updated.';}}
 window.hmAddToCart=(id,n)=>{if(!(id in prices))return;changeCart(id,n);if(entries().length&&n>0){status.hidden=false;status.textContent=names[id]+' added to your order.';const confirmation=status.textContent;setTimeout(()=>{if(status.textContent===confirmation)status.textContent='';},3000);}};
 const localApproved=()=>{const m=postcode.value.trim().match(/^(.+?),?\s*(?:NSW\s+)?(\d{4})$/i);if(!m)return false;const suburb=m[1].replace(/,\s*NSW$/i,'').trim().toLowerCase();return deliveryZones.some(z=>z.suburb.toLowerCase()===suburb&&z.postcode===m[2]);};
 const localChecked=()=>method.value==='local'&&postcode.value.trim().length>0;
@@ -1112,16 +1119,17 @@ async function calculate(){
  const pc=postal();if(method.value!=='post'||!pc||!entries().length)return;
  const id=++requestId;clearTimeout(timer);
  timer=setTimeout(async()=>{
-  if(quoteLine)quoteLine.textContent='Calculating…';
+  hmTrack('postage_quote_requested');if(quoteLine)quoteLine.textContent='Calculating…';
   try{
    const url='/api/postage?'+new URLSearchParams({cart:JSON.stringify(entries().map(([id,qty])=>({id,qty}))),postcode:pc});
    const response=await fetch(url);const data=await response.json();
    if(id!==requestId)return;
    if(!response.ok)throw new Error(data.error||'Postage unavailable');
    quote=data;
+   hmTrack('postage_quote_viewed',{currency:'AUD',shipping:Number(data.postage),value:cartSubtotal()+Number(data.postage),quote_type:data.estimated?'estimated':'fixed'});
    if(quoteLine)quoteLine.textContent=money(data.postage)+(data.estimated?' estimated':' fixed');
    setGrandTotal(cartSubtotal()+Number(data.postage));if(el('hm-summary-note'))el('hm-summary-note').textContent=data.estimated?'Postage estimate only. Final amount may change after packing.':'Postage is included in the total above.';
-  }catch(error){if(id!==requestId)return;quote=null;if(quoteLine)quoteLine.textContent=error.message||'Postage quote unavailable';setGrandTotal(cartSubtotal(),true);if(el('hm-summary-note'))el('hm-summary-note').textContent='Postage could not be calculated. We will confirm the cost before payment.';}
+  }catch(error){if(id!==requestId)return;quote=null;hmTrack('postage_quote_failed');if(quoteLine)quoteLine.textContent=error.message||'Postage quote unavailable';setGrandTotal(cartSubtotal(),true);if(el('hm-summary-note'))el('hm-summary-note').textContent='Postage could not be calculated. We will confirm the cost before payment.';}
  },450);
 }
 function showSuggestions(){
@@ -1135,7 +1143,7 @@ function showSuggestions(){
  for(const p of matches){
   const button=document.createElement('button');button.type='button';button.setAttribute('role','option');
   button.textContent=p.suburb+', '+p.state+' '+p.postcode;
-  button.addEventListener('click',()=>{chosen=p;postcode.value=button.textContent;suggestions.hidden=true;postcode.setCustomValidity('');update();});
+  button.addEventListener('click',()=>{chosen=p;hmTrack('delivery_destination_selected',{delivery_method:method.value,delivery_state:p.state});postcode.value=button.textContent;suggestions.hidden=true;postcode.setCustomValidity('');update();});
   suggestions.appendChild(button);
  }
  suggestions.hidden=!matches.length;postcode.setAttribute('aria-expanded',String(!!matches.length));
@@ -1176,18 +1184,18 @@ function send(channel){if(!entries().length){status.textContent='Add at least on
  navigator.clipboard.writeText(details).then(()=>{status.textContent='Order copied. Paste it into your '+channel+' message.';}).catch(()=>{status.textContent='Copy your order: '+details.replace(/\n/g,' | ');});
 }
 [product,qty,method].forEach(field=>{field.addEventListener('change',update);field.addEventListener('input',update);});
-postcode.addEventListener('focus',()=>{loadPlaces();showSuggestions();});
+postcode.addEventListener('focus',()=>{hmOnce('delivery_search_started');loadPlaces();showSuggestions();});
 postcode.addEventListener('click',()=>showSuggestions());
 method.addEventListener('change',()=>{chosen=null;postcode.value='';postcode.placeholder=method.value==='local'?'Start typing your suburb':'Start typing a suburb or postcode';update();});
 postcode.addEventListener('input',()=>{chosen=null;postcode.setCustomValidity('');update();showSuggestions();});
 postcode.addEventListener('blur',()=>setTimeout(()=>{if(suggestions)suggestions.hidden=true;postcode.setAttribute('aria-expanded','false');},180));
 for(const id of ['hm-customer-name','hm-customer-email','hm-customer-phone','hm-delivery-address']){el(id)?.addEventListener('input',()=>{if(entries().length&&!hmContactStarted){hmContactStarted=true;hmTrack('add_contact_details');}});}
 el('hm-submit-order').addEventListener('click',async()=>{
- const button=el('hm-submit-order'),notice=el('hm-submit-status');
+ const button=el('hm-submit-order'),notice=el('hm-submit-status');hmTrack('order_submit_attempt',{delivery_method:method.value});
  if(!entries().length){notice.textContent='Please add a product to your order first.';return;}
- if(method.value!=='pickup'&&!postal()){notice.textContent='Please enter a valid delivery suburb and postcode.';postcode.focus();return;}if(method.value==='local'&&!localApproved()){notice.textContent='Free local delivery is unavailable for this suburb. Please change the delivery method to Australia-wide postage or Bankstown pickup.';postcode.focus();return;}if(method.value==='post'&&postcode.value.trim()!==postal()&&!chosen){notice.textContent='Please choose a suburb from the suggestions or enter only a valid four-digit postcode.';postcode.focus();return;}if(method.value!=='pickup'&&!el('hm-delivery-address').value.trim()){notice.textContent='Please enter your delivery street address.';el('hm-delivery-address').focus();return;}
+ if(method.value!=='pickup'&&!postal()){hmTrack('order_validation_failed',{reason:'destination'});notice.textContent='Please enter a valid delivery suburb and postcode.';postcode.focus();return;}if(method.value==='local'&&!localApproved()){hmTrack('order_validation_failed',{reason:'local_delivery_unavailable'});notice.textContent='Free local delivery is unavailable for this suburb. Please change the delivery method to Australia-wide postage or Bankstown pickup.';postcode.focus();return;}if(method.value==='post'&&postcode.value.trim()!==postal()&&!chosen){notice.textContent='Please choose a suburb from the suggestions or enter only a valid four-digit postcode.';postcode.focus();return;}if(method.value!=='pickup'&&!el('hm-delivery-address').value.trim()){hmTrack('order_validation_failed',{reason:'address'});notice.textContent='Please enter your delivery street address.';el('hm-delivery-address').focus();return;}
  const name=el('hm-customer-name').value.trim(),email=el('hm-customer-email').value.trim(),phone=el('hm-customer-phone').value.trim();
- if(name.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!phone){notice.textContent='Please enter your name, valid email address and phone number.';return;}
+ if(name.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!phone){hmTrack('order_validation_failed',{reason:'contact_details'});notice.textContent='Please enter your name, valid email address and phone number.';return;}
  const payload={name,email,phone,method:method.value,destination:method.value==='pickup'?'':postcode.value.trim(),address:method.value==='pickup'?'':el('hm-delivery-address').value.trim(),notes:el('hm-customer-notes').value.trim(),website:el('hm-customer-website').value,cart:entries().map(([id,qty])=>({id,qty})),postageEstimate:method.value==='post'&&quote?Number(quote.postage):null};
  button.disabled=true;button.firstChild.textContent='SENDING ORDER…';notice.textContent='Submitting your order…';
  try{const response=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await response.json();if(!response.ok||!data.ok)throw Error(data.error||'Order could not be sent');hmTrack('order_submitted',{currency:'AUD',value:cartSubtotal(),delivery_method:method.value,items:hmItems()});const success=el('hm-order-success');el('hm-success-reference').textContent=data.reference||'Sent successfully';el('hm-success-status').textContent=data.paymentReady?'Awaiting payment':'Awaiting delivery quote';
@@ -1198,7 +1206,7 @@ el('hm-success-payment').textContent=data.paymentReady
  ? (data.acknowledgementSent?'Use the payment details in your order email. Once you’ve paid, reply to that email with a screenshot or receipt so we can confirm your payment.':'Contact us with your order reference for payment details.')
  : 'Wait for your final postage quote and payment instructions before paying.';
 el('hm-order-form').hidden=true;success.hidden=false;success.scrollIntoView({behavior:'smooth',block:'center'});success.focus({preventScroll:true});notice.textContent='';button.firstChild.textContent='ORDER SENT';}
- catch(e){notice.textContent=e.message||'Unable to send order. Please use Messenger or Instagram instead.';button.disabled=false;button.firstChild.textContent='SEND MY ORDER';}
+ catch(e){hmTrack('order_submit_failed');notice.textContent=e.message||'Unable to send order. Please use Messenger or Instagram instead.';button.disabled=false;button.firstChild.textContent='SEND MY ORDER';}
 });
 
 
