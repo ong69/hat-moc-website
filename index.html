@@ -1068,7 +1068,10 @@ function renderCart(){
   row.append(productInfo,amount,actions);cartBox.append(row);
  }
 }
-function changeCart(id,delta){cart[id]=Math.max(0,Math.min(30,(cart[id]||0)+delta));if(!cart[id])delete cart[id];renderCart();update();if(!entries().length){status.textContent='';}else if(delta<0){status.textContent='Your order has been updated.';}}
+const hmTrack=(event,params={})=>{try{if(typeof gtag==='function')gtag('event',event,params);}catch(_){}};
+let hmCheckoutStarted=false,hmContactStarted=false;
+const hmItems=()=>entries().map(([id,quantity])=>({item_id:id,item_name:names[id],price:prices[id],quantity}));
+function changeCart(id,delta){const before=cart[id]||0;cart[id]=Math.max(0,Math.min(30,(cart[id]||0)+delta));const added=(cart[id]||0)-before;if(!cart[id])delete cart[id];if(added>0){hmTrack('add_to_cart',{currency:'AUD',value:prices[id]*added,items:[{item_id:id,item_name:names[id],price:prices[id],quantity:added}]});if(!hmCheckoutStarted){hmCheckoutStarted=true;hmTrack('begin_checkout',{currency:'AUD',value:cartSubtotal(),items:hmItems()});}}if(!entries().length){hmCheckoutStarted=false;hmContactStarted=false;}renderCart();update();if(!entries().length){status.textContent='';}else if(delta<0){status.textContent='Your order has been updated.';}}
 window.hmAddToCart=(id,n)=>{if(!(id in prices))return;changeCart(id,n);if(entries().length&&n>0){status.hidden=false;status.textContent=names[id]+' added to your order.';const confirmation=status.textContent;setTimeout(()=>{if(status.textContent===confirmation)status.textContent='';},3000);}};
 const localApproved=()=>{const m=postcode.value.trim().match(/^(.+?),?\s*(?:NSW\s+)?(\d{4})$/i);if(!m)return false;const suburb=m[1].replace(/,\s*NSW$/i,'').trim().toLowerCase();return deliveryZones.some(z=>z.suburb.toLowerCase()===suburb&&z.postcode===m[2]);};
 const localChecked=()=>method.value==='local'&&postcode.value.trim().length>0;
@@ -1078,6 +1081,7 @@ const deliveryChoices=[...document.querySelectorAll('[name="hm-delivery-choice"]
 for(const radio of deliveryChoices){
  radio.addEventListener('change',()=>{
   method.value=radio.value;
+  if(entries().length)hmTrack('select_delivery',{delivery_method:radio.value});
   method.dispatchEvent(new Event('change'));
  });
 }
@@ -1177,6 +1181,7 @@ postcode.addEventListener('click',()=>showSuggestions());
 method.addEventListener('change',()=>{chosen=null;postcode.value='';postcode.placeholder=method.value==='local'?'Start typing your suburb':'Start typing a suburb or postcode';update();});
 postcode.addEventListener('input',()=>{chosen=null;postcode.setCustomValidity('');update();showSuggestions();});
 postcode.addEventListener('blur',()=>setTimeout(()=>{if(suggestions)suggestions.hidden=true;postcode.setAttribute('aria-expanded','false');},180));
+for(const id of ['hm-customer-name','hm-customer-email','hm-customer-phone','hm-delivery-address']){el(id)?.addEventListener('input',()=>{if(entries().length&&!hmContactStarted){hmContactStarted=true;hmTrack('add_contact_details');}});}
 el('hm-submit-order').addEventListener('click',async()=>{
  const button=el('hm-submit-order'),notice=el('hm-submit-status');
  if(!entries().length){notice.textContent='Please add a product to your order first.';return;}
@@ -1185,7 +1190,7 @@ el('hm-submit-order').addEventListener('click',async()=>{
  if(name.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!phone){notice.textContent='Please enter your name, valid email address and phone number.';return;}
  const payload={name,email,phone,method:method.value,destination:method.value==='pickup'?'':postcode.value.trim(),address:method.value==='pickup'?'':el('hm-delivery-address').value.trim(),notes:el('hm-customer-notes').value.trim(),website:el('hm-customer-website').value,cart:entries().map(([id,qty])=>({id,qty})),postageEstimate:method.value==='post'&&quote?Number(quote.postage):null};
  button.disabled=true;button.firstChild.textContent='SENDING ORDER…';notice.textContent='Submitting your order…';
- try{const response=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await response.json();if(!response.ok||!data.ok)throw Error(data.error||'Order could not be sent');const success=el('hm-order-success');el('hm-success-reference').textContent=data.reference||'Sent successfully';el('hm-success-status').textContent=data.paymentReady?'Awaiting payment':'Awaiting delivery quote';
+ try{const response=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await response.json();if(!response.ok||!data.ok)throw Error(data.error||'Order could not be sent');hmTrack('order_submitted',{currency:'AUD',value:cartSubtotal(),delivery_method:method.value,items:hmItems()});const success=el('hm-order-success');el('hm-success-reference').textContent=data.reference||'Sent successfully';el('hm-success-status').textContent=data.paymentReady?'Awaiting payment':'Awaiting delivery quote';
 el('hm-success-email-title').textContent=data.acknowledgementSent?'Check your email':'Order email unconfirmed';
 el('hm-success-email').textContent=data.acknowledgementSent?'Your order summary has been sent to '+email+'.':'Please contact us and quote your order reference.';
 el('hm-success-payment-title').textContent=data.paymentReady?'Complete your payment':'Await your final delivery quote';
@@ -1203,6 +1208,7 @@ el('hm-success-continue').addEventListener('click',()=>{
  const form=el('hm-order-form');
  form.hidden=false;
  form.reset();
+ hmCheckoutStarted=false;hmContactStarted=false;
  cart={};
  chosen=null;
  quote=null;
