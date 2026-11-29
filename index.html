@@ -1484,5 +1484,12 @@ html.hm-checkout-view #order-quote .hm-checkout-delivery-line{max-width:none!imp
 #hm-order-form .hm-cart .hm-cart-actions .hm-cart-remove{margin-left:5px;border:0;border-left:1px solid #b99b5940;border-radius:0 8px 8px 0;background:transparent}
 #hm-order-form .hm-cart .hm-cart-line-total{font-size:18px;font-weight:750;min-width:70px;text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:520px){#hm-order-form .hm-cart .hm-cart-row{gap:8px 10px}#hm-order-form .hm-cart .hm-cart-product-name{font-size:14px}#hm-order-form .hm-cart .hm-cart-actions button{width:32px;min-width:32px;height:40px;min-height:40px}#hm-order-form .hm-cart .hm-cart-actions .hm-checkout-qty{width:25px;min-width:25px}#hm-order-form .hm-cart .hm-cart-line-total{font-size:16px}}
+</style><style id="hm-recommendations-premium">
+#hm-full-cart .hm-full-recs article{background:radial-gradient(ellipse at 30% 45%,rgba(44,91,62,.15),transparent 70%);border:1px solid rgba(201,166,92,.32);border-radius:14px;display:grid;grid-template-columns:100px minmax(0,1fr);gap:8px 16px;text-align:left;align-items:center;padding:18px;transition:border-color .2s,box-shadow .2s}
+#hm-full-cart .hm-full-recs article:hover{border-color:#c9a65c;box-shadow:0 6px 22px #0003}
+#hm-full-cart .hm-full-recs article .hm-cart-pack{grid-column:1;grid-row:1 / span 3;width:100px;height:130px;filter:drop-shadow(0 7px 9px #0005)}
+#hm-full-cart .hm-full-recs article>:not(.hm-cart-pack){grid-column:2;justify-self:start}
+#hm-full-cart .hm-full-recs article button{background:transparent}
+@media(max-width:650px){#hm-full-cart .hm-full-recs article{grid-template-columns:1fr;text-align:center;padding:12px;gap:8px}#hm-full-cart .hm-full-recs article .hm-cart-pack{grid-column:1;grid-row:auto;justify-self:center;width:78px;height:100px}#hm-full-cart .hm-full-recs article>:not(.hm-cart-pack){grid-column:1;justify-self:center}}
 </style></body>
 </html>
