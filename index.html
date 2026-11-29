@@ -938,13 +938,13 @@ html.hm-checkout-view .hm-order-inner{max-width:760px!important;margin:auto!impo
 <main>
 <section id="hm-full-cart" aria-labelledby="hm-full-cart-title">
   <div class="hm-full-head">
-    <h1 id="hm-full-cart-title">Your cart</h1>
+    <div><span class="hm-cart-kicker">HANOI TO YOUR HOME</span><h1 id="hm-full-cart-title">Your cart</h1><p class="hm-cart-intro">A little taste of Vietnam, ready to enjoy.</p></div>
     <span id="hm-full-count"></span>
   </div>
   <div class="hm-full-layout">
     <div id="hm-full-items" aria-live="polite"></div>
     <div class="hm-full-summary" hidden>
-      <div class="hm-full-subtotal"><b>Subtotal</b><strong id="hm-full-total">$0.00</strong></div>
+      <h2 class="hm-cart-summary-title">Order summary</h2><div class="hm-full-subtotal"><b>Subtotal</b><strong id="hm-full-total">$0.00</strong></div>
       <p>Delivery calculated at checkout.</p>
       <a id="hm-full-checkout" href="/?view=checkout">Continue to checkout</a>
     </div>
@@ -953,9 +953,10 @@ html.hm-checkout-view .hm-order-inner{max-width:760px!important;margin:auto!impo
       <div id="hm-full-recommendations"></div>
     </section>
     <div class="hm-full-delivery">
-      <p>Free Bankstown pickup · Free local delivery in eligible suburbs · Australia-wide postage</p>
+      <div class="hm-cart-benefits"><span>⌂ <b>Free Bankstown pickup</b></span><span>◇ <b>Free eligible local delivery</b></span><span>↗ <b>Australia-wide postage</b></span></div>
       <a href="/customer-information.html#tab-delivery">Pickup &amp; delivery details</a>
     </div>
+    <aside class="hm-cart-heritage"><img src="/assets/vietnamese-coffee-ritual.png" alt="Vietnamese iced coffee and roasted cashews" loading="lazy"><div><span>THE RAW TASTE</span><h2>From Hanoi, with care.</h2><p>Bold Vietnamese coffee and golden roasted cashews, carefully chosen for everyday enjoyment.</p></div></aside>
   </div>
 </section>
 <section class="hero"><div class="hero-art"><div class="cafe-scene"><img src="assets/hanoi-cafe.png" alt="Vietnamese café scene with a woman enjoying coffee and Hạt Mộc coffee and cashews on the table" fetchpriority="high"></div></div><div class="hero-copy"><span class="eyebrow">HANOI → SYDNEY · THE RAW TASTE</span><h1>Vietnamese Coffee<br><span class="hm-hero-title-line">&amp; Roasted Cashews.</span><br><em>Fresh from Hanoi.</em></h1><p>Discover bold Vietnamese coffee and deliciously crunchy roasted cashews, carefully sourced from Vietnam.</p><div class="actions"><a class="btn" href="#shop">SHOP THE COLLECTION<span class="hm-cta-arrow" aria-hidden="true"> ↘</span></a><a class="btn outline" href="https://m.me/hatmoc.australia" target="_blank" rel="noopener noreferrer">ASK US A QUESTION<span class="hm-cta-arrow" aria-hidden="true"> ↗</span></a></div><a class="hm-local-promo" href="/customer-information.html#tab-delivery">Free local delivery <span aria-hidden="true">↗</span><span class="hm-local-sr"> in eligible suburbs. Check delivery areas.</span></a><div class="promise"><span aria-hidden="true">✧</span><div><strong>Our satisfaction promise</strong><span>Not happy? Message us and we’ll make it right.</span></div></div><div class="hero-foot">FREE BANKSTOWN PICKUP · FREE LOCAL DELIVERY · AUSTRALIA-WIDE SHIPPING · DISPATCH WITHIN 2 BUSINESS DAYS</div></div></section>
@@ -1699,5 +1700,28 @@ html:is(.hm-cart-view,.hm-checkout-view) .hm-cart-masthead a:focus-visible{outli
 #hm-order-form .hm-cart .hm-cart-actions .hm-cart-remove{margin-left:5px;border:0;border-left:1px solid #b99b5940;border-radius:0 8px 8px 0;background:transparent}
 #hm-order-form .hm-cart .hm-cart-line-total{font-size:18px;font-weight:750;min-width:70px;text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:520px){#hm-order-form .hm-cart .hm-cart-row{gap:8px 10px}#hm-order-form .hm-cart .hm-cart-product-name{font-size:14px}#hm-order-form .hm-cart .hm-cart-actions button{width:32px;min-width:32px;height:40px;min-height:40px}#hm-order-form .hm-cart .hm-cart-actions .hm-checkout-qty{width:22px;min-width:22px}#hm-order-form .hm-cart .hm-cart-line-total{font-size:16px}}
+</style><style id="hm-cart-brand-polish">
+html.hm-cart-view body{background:radial-gradient(ellipse at 80% 35%,#153b2c 0,transparent 48%),#09291f}
+html.hm-cart-view #hm-full-cart{max-width:1280px;padding-top:36px}
+.hm-cart-kicker{color:#e8c57b;font-size:11px;letter-spacing:.2em;font-weight:700}.hm-cart-intro{margin:7px 0 0;color:#d6dfd1;font-size:15px}
+#hm-full-cart .hm-full-head{margin-bottom:24px}
+#hm-full-cart #hm-full-items,#hm-full-cart .hm-full-summary,#hm-full-cart .hm-full-recs article{background:linear-gradient(125deg,#103629,#0b2b22);border-color:#c9a65c75}
+#hm-full-cart .hm-full-pack{background:transparent}
+#hm-full-cart .hm-full-row{padding:18px;grid-template-columns:96px minmax(0,1fr) auto}
+#hm-full-cart .hm-full-pack{height:110px}#hm-full-cart .hm-full-pack .hm-cart-pack{width:88px;height:108px}
+#hm-full-cart .hm-full-product{font-size:18px}#hm-full-cart .hm-full-line-total{font-size:20px;color:#f4d58e}
+#hm-full-cart .hm-full-controls{border-radius:999px}#hm-full-cart .hm-full-controls span{font-size:19px;min-width:30px}
+.hm-cart-summary-title{font:600 25px Georgia,serif;margin:0 0 16px;padding-bottom:14px;border-bottom:1px solid #b99b5940}
+#hm-full-cart #hm-full-checkout{border-radius:999px;min-height:52px}
+#hm-full-cart .hm-full-recs h2{font:600 24px Georgia,serif;margin:6px 0 14px}
+#hm-full-cart .hm-full-recs article{padding:12px;grid-template-columns:68px minmax(0,1fr) auto}
+#hm-full-cart .hm-full-recs .hm-cart-pack{width:64px;height:80px}
+.hm-cart-benefits{display:flex;flex-wrap:wrap;gap:12px 20px;color:#f4d58e;font-size:13px}
+.hm-cart-heritage{overflow:hidden;border:1px solid #b99b5955;border-radius:16px;background:#0b2b22;position:relative;min-width:0}
+.hm-cart-heritage img{display:block;width:100%;height:220px;object-fit:cover}
+.hm-cart-heritage>div{padding:20px;background:linear-gradient(140deg,#143a2b,#09291f)}
+.hm-cart-heritage span{font-size:10px;letter-spacing:.18em;color:#e8c57b}.hm-cart-heritage h2{font:600 26px Georgia,serif;margin:8px 0}.hm-cart-heritage p{font-size:14px;line-height:1.5;color:#d6dfd1;margin:0}
+@media(min-width:760px){#hm-full-cart .hm-full-layout:has(.hm-full-summary:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(300px,370px);column-gap:30px}#hm-full-cart .hm-full-summary{grid-row:1;align-self:start}#hm-full-cart .hm-cart-heritage{grid-column:2;grid-row:2 / span 2;align-self:start}#hm-full-cart .hm-full-summary{padding:24px}}
+@media(max-width:759px){.hm-cart-summary-title{display:none}#hm-full-cart .hm-full-row{grid-template-columns:64px minmax(0,1fr) auto;padding:12px;column-gap:10px}#hm-full-cart .hm-full-pack{height:86px}#hm-full-cart .hm-full-pack .hm-cart-pack{width:60px;height:82px}#hm-full-cart .hm-full-product{font-size:15px}#hm-full-cart .hm-full-line-total{font-size:16px}#hm-full-cart .hm-full-recs article{grid-template-columns:48px minmax(0,1fr) auto}#hm-full-cart .hm-full-recs .hm-cart-pack{width:46px;height:60px}}
 </style></body>
 </html>
