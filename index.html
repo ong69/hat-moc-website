@@ -931,27 +931,33 @@ html.hm-checkout-view .hm-order-intro{margin-bottom:20px!important;text-align:ce
 #hm-basket-drawer .hm-drawer-continue{border:0;background:transparent;border-radius:8px;text-decoration:underline}
 @media(prefers-reduced-motion:reduce){#hm-basket-drawer[open]{animation:none}}
 </style></head><body><div class="top">FREE BANKSTOWN PICKUP · FREE LOCAL DELIVERY · AUSTRALIA-WIDE SHIPPING · DISPATCH WITHIN 2 BUSINESS DAYS</div><header><a href="#" class="logo" aria-label="Hạt Mộc home">Hạt Mộc<small>THE RAW TASTE</small></a><nav aria-label="Main navigation"><a href="#shop">Shop</a><a href="#story">About us</a><a href="/customer-information.html#tab-delivery">Pickup & delivery</a><a class="hm-header-cart" href="/?view=cart" aria-label="View your cart, 0 items"><svg class="hm-cart-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/><path d="M2 3h2l2.5 12.5a2 2 0 0 0 2 1.5H19a2 2 0 0 0 2-1.5L22 7H5"/></svg><span class="hm-cart-label">Cart</span><span id="hm-header-cart-count">0</span></a><a class="btn outline" href="https://m.me/hatmoc.australia" target="_blank" rel="noopener noreferrer">CONTACT US<span class="hm-cta-arrow" aria-hidden="true"> ↗</span></a></nav></header>
+<div class="hm-cart-masthead" role="banner">
+  <div class="hm-cart-masthead-inner">
+    <a class="hm-cart-wordmark" href="/" aria-label="Hạt Mộc home">Hạt Mộc</a>
+    <a class="hm-cart-shop-link" href="/#shop">Continue shopping</a>
+  </div>
+</div>
 <main>
 <section id="hm-full-cart" aria-labelledby="hm-full-cart-title">
   <div class="hm-full-head">
     <h1 id="hm-full-cart-title">Your cart</h1>
-    <a href="/#shop">Continue shopping</a>
+    <span id="hm-full-count"></span>
   </div>
   <div class="hm-full-layout">
     <div id="hm-full-items" aria-live="polite"></div>
     <div class="hm-full-summary" hidden>
       <div class="hm-full-subtotal"><b>Subtotal</b><strong id="hm-full-total">$0.00</strong></div>
       <p>Delivery calculated at checkout.</p>
-      <a id="hm-full-checkout" href="/?view=checkout">Proceed to checkout</a>
-      <div class="hm-full-delivery">
-        <p>Free Bankstown pickup · Free local delivery in eligible suburbs · Australia-wide postage</p>
-        <a href="/customer-information.html#tab-delivery">Pickup &amp; delivery details</a>
-      </div>
+      <a id="hm-full-checkout" href="/?view=checkout">Continue to checkout</a>
     </div>
     <section class="hm-full-recs" aria-labelledby="hm-full-recs-title" hidden>
       <h2 id="hm-full-recs-title">Add to your order</h2>
       <div id="hm-full-recommendations"></div>
     </section>
+    <div class="hm-full-delivery">
+      <p>Free Bankstown pickup · Free local delivery in eligible suburbs · Australia-wide postage</p>
+      <a href="/customer-information.html#tab-delivery">Pickup &amp; delivery details</a>
+    </div>
   </div>
 </section>
 <section class="hero"><div class="hero-art"><div class="cafe-scene"><img src="assets/hanoi-cafe.png" alt="Vietnamese café scene with a woman enjoying coffee and Hạt Mộc coffee and cashews on the table" fetchpriority="high"></div></div><div class="hero-copy"><span class="eyebrow">HANOI → SYDNEY · THE RAW TASTE</span><h1>Vietnamese Coffee<br><span class="hm-hero-title-line">&amp; Roasted Cashews.</span><br><em>Fresh from Hanoi.</em></h1><p>Discover bold Vietnamese coffee and deliciously crunchy roasted cashews, carefully sourced from Vietnam.</p><div class="actions"><a class="btn" href="#shop">SHOP THE COLLECTION<span class="hm-cta-arrow" aria-hidden="true"> ↘</span></a><a class="btn outline" href="https://m.me/hatmoc.australia" target="_blank" rel="noopener noreferrer">ASK US A QUESTION<span class="hm-cta-arrow" aria-hidden="true"> ↗</span></a></div><a class="hm-local-promo" href="/customer-information.html#tab-delivery">Free local delivery <span aria-hidden="true">↗</span><span class="hm-local-sr"> in eligible suburbs. Check delivery areas.</span></a><div class="promise"><span aria-hidden="true">✧</span><div><strong>Our satisfaction promise</strong><span>Not happy? Message us and we’ll make it right.</span></div></div><div class="hero-foot">FREE BANKSTOWN PICKUP · FREE LOCAL DELIVERY · AUSTRALIA-WIDE SHIPPING · DISPATCH WITHIN 2 BUSINESS DAYS</div></div></section>
@@ -1108,6 +1114,8 @@ function renderFullCart(){
  const list=el('hm-full-items');
  if(!list)return;
  const items=entries();
+ const count=items.reduce((sum,[,n])=>sum+n,0);
+ el('hm-full-count').textContent=count===1?'1 item':count+' items';
  const activeButton=document.activeElement;
  const restoreFocus=activeButton.closest('#hm-full-items, #hm-full-recommendations');
  const activeLabel=activeButton.getAttribute('aria-label');
@@ -1119,10 +1127,14 @@ function renderFullCart(){
    const copy=document.createElement('div');
    copy.className='hm-full-product';
    const name=document.createElement('b');
-   name.textContent=names[id];
-   const unit=document.createElement('small');
-   unit.textContent=money(prices[id])+' each';
-   copy.append(name,unit);
+   const weight=names[id].match(/ (\d+g)$/);
+   name.textContent=weight?names[id].slice(0,-weight[0].length):names[id];
+   const details=document.createElement('small');
+   const packSize=weight?weight[1].replace('g',' g'):'';
+   const unitPrice=n>1?money(prices[id])+' each':'';
+   details.textContent=[packSize,unitPrice].filter(Boolean).join(' · ');
+   copy.append(name);
+   if(details.textContent)copy.append(details);
 
    const actions=document.createElement('div');
    actions.className='hm-full-actions';
@@ -1153,7 +1165,10 @@ function renderFullCart(){
    const total=document.createElement('strong');
    total.className='hm-full-line-total';
    total.textContent=money(prices[id]*n);
-   row.append(cartIcon(id),copy,total,actions);
+   const pack=document.createElement('div');
+   pack.className='hm-full-pack';
+   pack.append(cartIcon(id));
+   row.append(pack,copy,total,actions);
    list.append(row);
  }
  if(!items.length)list.textContent='Your cart is empty.';
@@ -1185,7 +1200,7 @@ function renderFullCart(){
 
  if(restoreFocus){
    const equivalent=[...restoreFocus.querySelectorAll('button')].find(button=>button.getAttribute('aria-label')===activeLabel);
-   const fallback=list.querySelector('button')||document.querySelector('.hm-full-head a');
+   const fallback=list.querySelector('button')||document.querySelector('.hm-cart-shop-link');
    (equivalent||fallback).focus({preventScroll:true});
  }
 }
@@ -1575,57 +1590,83 @@ html.hm-checkout-view #order-quote .hm-checkout-delivery-line{max-width:none!imp
 .hm-checkout-delivery-line span{color:#d9b76b;margin:0 5px}
 @media(max-width:700px){html.hm-checkout-view #order-quote .hm-checkout-delivery-line{white-space:normal;text-wrap:balance}html.hm-checkout-view #order-quote .hm-order-intro{gap:10px}}
 </style><style>
-#hm-full-cart{display:none}
+.hm-cart-masthead,#hm-full-cart{display:none}
+html.hm-cart-view body{background:#f6f1e7}
+html.hm-cart-view body>.top,
+html.hm-cart-view body>header,
+html.hm-cart-view body>.hm-footer-refined,
 html.hm-cart-view main>:not(#hm-full-cart):not(dialog){display:none!important}
-html.hm-cart-view #hm-full-cart{display:block;max-width:1024px;margin:auto;padding:28px 24px 42px;color:#f8e7c4}
+html.hm-cart-view .hm-cart-masthead{display:block;background:#0b2b20;border-bottom:1px solid #173e30;color:#fdf7e9}
+.hm-cart-masthead-inner{max-width:1040px;margin:auto;padding:8px 24px;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hm-cart-wordmark{color:#eed195;font:italic 600 2rem/1 'Playfair Display',Georgia,serif;white-space:nowrap}
+.hm-cart-shop-link{display:inline-flex;align-items:center;min-height:44px;font-size:.875rem;font-weight:650;text-underline-offset:4px}
+.hm-cart-shop-link:hover,.hm-full-delivery a:hover{text-decoration:underline}
+html.hm-cart-view #hm-full-cart{display:block;max-width:1040px;margin:auto;padding:32px 24px 40px;color:#16382d}
 #hm-full-cart [hidden]{display:none!important}
-.hm-full-head,.hm-full-subtotal{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.hm-full-head{margin-bottom:14px}
-.hm-full-head h1{margin:0;font-size:clamp(1.65rem,5vw,2.5rem);line-height:1.1}
-.hm-full-head a,.hm-full-delivery a,.hm-drawer-view{color:#f4d58e}
-.hm-full-head a,.hm-full-delivery a{display:inline-flex;align-items:center;min-height:44px;font-size:.875rem;text-underline-offset:3px}
-.hm-full-head a{text-align:right}
-.hm-drawer-view{text-align:center;font-size:14px}
-.hm-full-layout{display:grid;gap:18px;align-items:start}
-#hm-full-items{min-width:0;border-top:1px solid #c9a65c45}
+.hm-full-head,.hm-full-subtotal{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.hm-full-head{margin-bottom:15px}
+.hm-full-head h1{margin:0;font:600 clamp(2.25rem,5vw,3.3rem)/1.1 'Playfair Display',Georgia,serif;letter-spacing:-.035em}
+#hm-full-count,.hm-full-product small,.hm-full-summary p,.hm-full-delivery p{color:#4f6056;font-size:.875rem}
+#hm-full-count{white-space:nowrap}
+.hm-full-layout{display:grid;align-items:start;gap:18px}
+#hm-full-items,.hm-full-recs article,.hm-full-summary{background:#fffdf8;border:1px solid #ded5c4;border-radius:14px}
+#hm-full-items{min-width:0;box-shadow:0 3px 12px #422e1110}
 #hm-full-items:empty{display:none}
-#hm-full-items:not(:has(.hm-full-row)){padding-top:14px;color:#c9d8ce}
-.hm-full-row{display:grid;grid-template-columns:54px minmax(0,1fr) auto;column-gap:10px;row-gap:5px;align-items:center;padding:12px 0;border-bottom:1px solid #c9a65c35}
-.hm-full-row .hm-cart-pack{grid-column:1;grid-row:1 / span 2;width:54px;height:72px;filter:drop-shadow(0 3px 5px #0005)}
-.hm-full-product{font-size:1rem;line-height:1.3}
-.hm-full-product small,.hm-full-recs article span{display:block;margin-top:3px;color:#c9d8ce;font-size:.875rem}
-.hm-full-line-total{align-self:start;font-size:1rem;white-space:nowrap;font-variant-numeric:tabular-nums}
-.hm-full-actions{grid-column:2 / -1;display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px}
-.hm-full-controls{display:inline-flex;align-items:center;border:1px solid #c9a65c60;border-radius:10px;background:#102e25}
-#hm-full-cart button{font:inherit;color:#f4d58e}
-#hm-full-cart .hm-full-controls button,#hm-full-cart .hm-full-remove{min-height:44px;padding:0;border:0;border-radius:8px;background:transparent;box-shadow:none}
-#hm-full-cart .hm-full-controls button{width:44px;font-size:1.15rem}
-#hm-full-cart .hm-full-remove{padding:0 3px;font-size:.875rem;text-decoration:underline;text-underline-offset:3px}
-.hm-full-controls span{min-width:24px;text-align:center;font-size:1.125rem;font-weight:750;color:#fff0cd;font-variant-numeric:tabular-nums}
-.hm-full-summary{padding:14px 16px 8px;border:1px solid #c9a65c55;border-radius:14px;background:#102e25}
-.hm-full-subtotal b{font-size:1.05rem}
-#hm-full-total{color:#f8df9f;font-size:1.65rem;line-height:1.2;font-variant-numeric:tabular-nums}
-.hm-full-summary p{margin:3px 0 12px;color:#c9d8ce;font-size:.875rem;line-height:1.45}
-#hm-full-checkout{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 12px;border-radius:999px;background:linear-gradient(135deg,#ffe3a0,#e2b65d);box-shadow:0 4px 12px #0004;color:#103528;text-align:center;text-decoration:none;font-weight:750}
-#hm-full-checkout:hover{background:#ffe3a0}
-#hm-full-cart a:focus-visible{outline:2px solid #fff4d7;outline-offset:3px}
-.hm-full-delivery{margin-top:12px;padding-top:10px;border-top:1px solid #c9a65c38}
-.hm-full-delivery p{margin:0}
-.hm-full-recs h2{margin:0 0 8px;font:inherit;font-size:1rem;font-weight:750;line-height:1.3;color:#f8e7c4}
+#hm-full-items:not(:has(.hm-full-row)){padding:18px 14px;color:#4f6056}
+.hm-full-row{display:grid;grid-template-columns:76px minmax(0,1fr) auto;column-gap:14px;row-gap:4px;align-items:start;padding:14px}
+.hm-full-row+.hm-full-row{border-top:1px solid #e5ddcd}
+.hm-full-pack{display:grid;place-items:center;grid-column:1;grid-row:1 / span 2;height:94px;align-self:center;background:#eee6d7;border-radius:9px}
+.hm-full-pack .hm-cart-pack{width:67px;height:85px;filter:drop-shadow(0 3px 4px #49351b35)}
+.hm-full-product{font-size:1rem;line-height:1.25;padding-top:2px}
+.hm-full-product small{display:block;margin-top:4px}
+.hm-full-line-total{padding-top:2px;font-size:1rem;line-height:1.25;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hm-full-actions{grid-column:2/-1;display:flex;align-items:center;gap:2px 8px;flex-wrap:wrap}
+.hm-full-controls{display:inline-flex;align-items:center;border:1px solid #d4cbbb;border-radius:8px;background:#fffdf8}
+#hm-full-cart button{font:inherit;color:#16382d}
+#hm-full-cart .hm-full-controls button,#hm-full-cart .hm-full-remove{height:44px;padding:0;border:0;border-radius:7px;background:transparent;box-shadow:none;transform:none}
+#hm-full-cart .hm-full-controls button{width:44px;font-size:1.25rem;line-height:1}
+#hm-full-cart .hm-full-controls button:hover{background:#f0eadf}
+#hm-full-cart .hm-full-remove{padding:0 4px;color:#4f6056;font-size:.875rem;text-decoration:underline;text-underline-offset:3px}
+.hm-full-controls span{min-width:24px;text-align:center;font-size:1rem;font-weight:750;font-variant-numeric:tabular-nums}
+.hm-full-summary{padding:17px;box-shadow:0 6px 18px #422e1112}
+.hm-full-subtotal b{font-size:1rem}
+#hm-full-total{font-size:1.55rem;line-height:1.2;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hm-full-summary p{margin:3px 0 12px;line-height:1.4}
+#hm-full-checkout{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 12px;border:1px solid #183e31;border-radius:9px;background:#143a2d;box-shadow:0 3px 8px #143a2d24;color:#fff8e8;text-align:center;text-decoration:none;font-weight:750}
+#hm-full-checkout:hover{background:#205341}
+html.hm-cart-view .hm-cart-masthead a:focus-visible{outline:2px solid #eed195;outline-offset:3px}
+#hm-full-cart :is(a,button):focus-visible{outline:2px solid #24624c;outline-offset:2px}
+.hm-full-delivery{padding-top:12px;border-top:1px solid #ded5c4}
+.hm-full-delivery p{margin:0;line-height:1.45}
+.hm-full-delivery a{display:inline-flex;align-items:center;min-height:44px;font-size:.875rem;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.hm-full-recs h2{margin:0 0 8px;font:750 1rem/1.3 'DM Sans',sans-serif;color:#16382d}
 #hm-full-recommendations{display:grid;gap:8px}
-.hm-full-recs article{display:grid;grid-template-columns:43px minmax(0,1fr) auto;align-items:center;gap:9px;padding:7px 10px;border:1px solid #c9a65c45;border-radius:12px;font-size:.9375rem;line-height:1.25}
-.hm-full-recs .hm-cart-pack{width:43px;height:54px;filter:drop-shadow(0 3px 5px #0005)}
-#hm-full-cart .hm-full-recs button{min-height:44px;padding:0 11px;border:1px solid #c9a65c85;border-radius:999px;background:transparent;font-size:.875rem;font-weight:700;white-space:nowrap}
-#hm-full-cart .hm-full-recs button:hover{background:#194536}
+.hm-full-recs article{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 10px;font-size:.9375rem;line-height:1.25}
+.hm-full-recs article span{display:block;margin-top:3px;color:#4f6056;font-size:.875rem}
+.hm-full-recs .hm-cart-pack{width:46px;height:56px;filter:drop-shadow(0 2px 3px #49351b2c)}
+#hm-full-cart .hm-full-recs button{min-height:44px;padding:0 13px;border:1px solid #aabbb0;border-radius:8px;background:#eef3ec;box-shadow:none;font-size:.875rem;font-weight:750;white-space:nowrap}
+#hm-full-cart .hm-full-recs button:hover{background:#e0ece1}
+.hm-drawer-view{text-align:center;font-size:14px;color:#f4d58e}
 @media(min-width:760px){
-  .hm-full-layout:has(.hm-full-summary:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(260px,320px);column-gap:24px;row-gap:20px}
-  .hm-full-summary{grid-column:2;grid-row:1 / span 2}
-  .hm-full-recs{grid-column:1}
+  .hm-full-layout:has(.hm-full-summary:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(270px,320px);column-gap:24px}
+  .hm-full-summary{grid-column:2;grid-row:1 / span 3}
+  .hm-full-recs,.hm-full-delivery{grid-column:1}
 }
-@media(max-width:480px){
-  html.hm-cart-view #hm-full-cart{padding:16px 16px 28px}
-  .hm-full-layout{gap:14px}
-  .hm-full-head{margin-bottom:8px}
+@media(max-width:759px){
+  .hm-cart-masthead-inner{min-height:60px;padding:8px 16px}
+  .hm-cart-wordmark{font-size:1.8rem}
+  html.hm-cart-view #hm-full-cart{padding:22px 16px 24px}
+  html.hm-cart-view:has(.hm-full-summary:not([hidden])){scroll-padding-bottom:calc(10rem + env(safe-area-inset-bottom,0px))}
+  html.hm-cart-view #hm-full-cart:has(.hm-full-summary:not([hidden])){padding-bottom:calc(10rem + env(safe-area-inset-bottom,0px))}
+  .hm-full-summary{position:fixed;z-index:5;inset:auto 0 0;margin:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));border-width:1px 0 0;border-radius:0;background:#fffdf8;box-shadow:0 -6px 22px #422e111c}
+  .hm-full-summary p{margin-bottom:8px}
+  .hm-full-layout{gap:16px}
+}
+@media(max-width:380px){
+  .hm-full-row{grid-template-columns:58px minmax(0,1fr) auto;column-gap:9px;padding:11px 10px}
+  .hm-full-pack{height:83px}
+  .hm-full-pack .hm-cart-pack{width:54px;height:74px}
+  .hm-full-actions{column-gap:4px}
 }
 </style><style id="hm-checkout-order-refinement">
 #hm-order-form .hm-cart .hm-cart-row{padding:16px 0!important;gap:12px 18px}
