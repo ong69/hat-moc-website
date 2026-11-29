@@ -1032,7 +1032,7 @@ const names={coffee300:'Hanoi coffee beans 300g',coffee:'Hanoi coffee beans 500g
 const el=id=>document.getElementById(id);
 const product=el('hm-order-product'),qty=el('hm-order-qty'),method=el('hm-order-method'),postcode=el('hm-order-postcode'),wrap=el('hm-order-postcode-wrap'),subtotal=el('hm-order-subtotal'),shipping=el('hm-order-shipping'),status=el('hm-order-status'),quoteLine=el('hm-order-quote'),grand=el('hm-order-grand'),suggestions=el('hm-location-suggestions');
  function setGrandTotal(amount, pendingPostage=false){
-   if(grand)grand.textContent=pendingPostage?'Pending postage':money(amount);
+   if(grand){grand.textContent=pendingPostage?'—':money(amount);grand.setAttribute('aria-label',pendingPostage?'Order total awaiting postage calculation':money(amount));}
    const postageLabel=el('hm-grand-postage');
    if(postageLabel)postageLabel.hidden=true;
  }
