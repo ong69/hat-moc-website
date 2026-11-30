@@ -948,8 +948,8 @@ html.hm-checkout-view .hm-order-inner{max-width:760px!important;margin:auto!impo
       <p>Delivery calculated at checkout.</p>
       <a id="hm-full-checkout" href="/?view=checkout">Continue to checkout</a>
     </div>
-    <section class="hm-full-recs" aria-labelledby="hm-full-recs-title" hidden>
-      <h2 id="hm-full-recs-title">Add to your order</h2>
+    <a class="hm-rec-shop hm-cart-continue" href="/#shop">← Continue shopping</a><section class="hm-full-recs" aria-labelledby="hm-full-recs-title" hidden>
+      <h2 id="hm-full-recs-title">You might also like</h2><p class="hm-rec-intro">Optional extras — not included in your cart.</p><p id="hm-rec-feedback" role="status" aria-live="polite"></p>
       <div id="hm-full-recommendations"></div>
     </section>
     <div class="hm-full-delivery">
@@ -1183,11 +1183,11 @@ function renderFullCart(){
  const copy=document.createElement('div');const name=document.createElement('b');name.textContent=label;
  const sizes=document.createElement('div');sizes.className='hm-rec-sizes';sizes.setAttribute('role','group');sizes.setAttribute('aria-label',label+' pack size');
  let selected=ids[0];const add=document.createElement('button');add.type='button';add.className='hm-rec-add';
- function sync(){add.textContent='+ Add · '+money(prices[selected]);add.setAttribute('aria-label','Add '+names[selected]+' to cart');for(const b of sizes.children)b.setAttribute('aria-pressed',String(b.dataset.id===selected));}
+ function sync(){add.textContent='+ Add to cart · '+money(prices[selected]);add.setAttribute('aria-label','Add '+names[selected]+' to cart');for(const b of sizes.children)b.setAttribute('aria-pressed',String(b.dataset.id===selected));}
  for(const id of ids){const b=document.createElement('button');b.type='button';b.dataset.id=id;b.textContent=names[id].match(/\d+g$/)[0]+' · '+money(prices[id]);b.onclick=()=>{selected=id;sync()};sizes.append(b);}
- add.onclick=()=>changeCart(selected,1);copy.append(name,sizes);card.append(cartIcon(ids[0]),copy,add);recommendations.append(card);sync();
+ add.onclick=()=>{const id=selected,before=cart[id]||0;changeCart(id,1);el("hm-rec-feedback").textContent=(cart[id]||0)>before?names[id]+" added to your cart.":"Maximum quantity reached.";};copy.append(name,sizes);card.append(cartIcon(ids[0]),copy,add);recommendations.append(card);sync();
  }
- const shop=document.createElement('a');shop.className='hm-rec-shop';shop.href='/#shop';shop.textContent='← Continue shopping';recommendations.append(shop);
+ 
  recommendations.parentElement.hidden=!recommendations.children.length;
 
  if(restoreFocus){
@@ -1757,7 +1757,7 @@ html.hm-cart-view #hm-full-cart{max-width:1280px;padding-top:36px}
 #hm-full-cart .hm-full-layout a:focus-visible,#hm-full-cart .hm-full-layout button:focus-visible,#hm-full-cart summary:focus-visible{outline:2px solid #f4d58e;outline-offset:3px}
 @media(min-width:760px){#hm-full-cart .hm-full-layout:has(.hm-full-summary:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,370px);grid-template-rows:auto;align-items:start}#hm-full-cart .hm-cart-left,#hm-full-cart .hm-cart-right{display:flex;flex-direction:column;gap:20px;min-width:0}#hm-full-cart .hm-cart-tasting{margin:0;padding:0 8px}#hm-full-cart .hm-full-summary{margin:0}}
 @media(max-width:759px){#hm-full-cart .hm-cart-left,#hm-full-cart .hm-cart-right{display:contents}#hm-full-cart .hm-full-layout{display:flex;flex-direction:column;gap:16px}#hm-full-items{order:0}#hm-full-cart .hm-full-summary{order:1;width:100%;box-sizing:border-box}#hm-full-cart .hm-full-recs{order:2;width:100%}#hm-full-cart .hm-full-delivery{order:3;width:100%}#hm-full-cart .hm-cart-tasting{order:4;width:100%;box-sizing:border-box;margin:0}}
-</style><script>(()=>{const layout=document.querySelector('#hm-full-cart .hm-full-layout');if(!layout)return;const left=document.createElement('div'),right=document.createElement('div');left.className='hm-cart-left';right.className='hm-cart-right';for(const selector of ['#hm-full-items','.hm-full-recs','.hm-full-delivery']){const node=layout.querySelector(selector);if(node)left.append(node)}for(const selector of ['.hm-full-summary','.hm-cart-tasting']){const node=layout.querySelector(selector);if(node)right.append(node)}layout.append(left,right)})();</script><style id="hm-summary-width-fix">
+</style><script>(()=>{const layout=document.querySelector('#hm-full-cart .hm-full-layout');if(!layout)return;const left=document.createElement('div'),right=document.createElement('div');left.className='hm-cart-left';right.className='hm-cart-right';for(const selector of ['#hm-full-items','.hm-cart-continue','.hm-full-recs','.hm-full-delivery']){const node=layout.querySelector(selector);if(node)left.append(node)}for(const selector of ['.hm-full-summary','.hm-cart-tasting']){const node=layout.querySelector(selector);if(node)right.append(node)}layout.append(left,right)})();</script><style id="hm-summary-width-fix">
 #hm-full-cart .hm-cart-right{align-items:stretch}
 #hm-full-cart .hm-cart-right .hm-full-summary,#hm-full-cart .hm-cart-right .hm-cart-tasting{width:100%;max-width:none;box-sizing:border-box;align-self:stretch}
 #hm-full-cart .hm-cart-right .hm-cart-tasting{padding-inline:0}
@@ -1923,5 +1923,18 @@ html.hm-checkout-view #order-quote:has(#hm-order-success:not([hidden])) #hm-orde
 @keyframes hmSuccessEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @keyframes hmSuccessRing{from{transform:scale(.9);opacity:.8}to{transform:scale(1.6);opacity:0}}
 @media(prefers-reduced-motion:reduce){#hm-order-success,#hm-order-success .hm-success-step,#hm-order-success .hm-success-icon:after{animation:none!important;transition:none!important}}
-</style><script>(()=>{const b=document.getElementById('hm-copy-reference');if(!b)return;b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('hm-success-reference').textContent.trim());b.textContent='Reference copied';}catch(e){b.textContent='Please select and copy the reference';}})})();</script><style id="hm-success-ticket">#hm-order-success .hm-success-ref{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 18px;text-align:left;padding:20px 24px!important;background:linear-gradient(115deg,#244936,#102f24)!important;border:1px solid #d5b56b99!important;border-radius:18px!important}#hm-order-success .hm-success-ref>small{grid-column:1;color:#e8c574!important;font-size:12px!important;font-weight:700;letter-spacing:.08em;text-transform:uppercase}#hm-order-success .hm-reference-line{grid-column:1;display:flex;align-items:center;flex-wrap:wrap;gap:10px}#hm-order-success #hm-success-reference{font-size:clamp(21px,3vw,28px)!important;font-weight:800;color:#ffe3a0!important;letter-spacing:.04em;overflow-wrap:anywhere}#hm-order-success .hm-copy-reference{margin:0!important;padding:7px 12px!important}#hm-order-success #hm-success-status{grid-column:2;grid-row:1/span 2;align-self:center;margin:0!important;padding:8px 12px!important;background:#efd087!important;color:#10372b!important;border:0!important;white-space:normal;text-align:center}#hm-order-success>p{max-width:100%!important;text-wrap:balance}@media(max-width:520px){#hm-order-success .hm-success-ref{grid-template-columns:1fr;padding:16px!important}#hm-order-success #hm-success-status{grid-column:1;grid-row:auto;justify-self:start}}</style></body>
+</style><script>(()=>{const b=document.getElementById('hm-copy-reference');if(!b)return;b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('hm-success-reference').textContent.trim());b.textContent='Reference copied';}catch(e){b.textContent='Please select and copy the reference';}})})();</script><style id="hm-success-ticket">#hm-order-success .hm-success-ref{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 18px;text-align:left;padding:20px 24px!important;background:linear-gradient(115deg,#244936,#102f24)!important;border:1px solid #d5b56b99!important;border-radius:18px!important}#hm-order-success .hm-success-ref>small{grid-column:1;color:#e8c574!important;font-size:12px!important;font-weight:700;letter-spacing:.08em;text-transform:uppercase}#hm-order-success .hm-reference-line{grid-column:1;display:flex;align-items:center;flex-wrap:wrap;gap:10px}#hm-order-success #hm-success-reference{font-size:clamp(21px,3vw,28px)!important;font-weight:800;color:#ffe3a0!important;letter-spacing:.04em;overflow-wrap:anywhere}#hm-order-success .hm-copy-reference{margin:0!important;padding:7px 12px!important}#hm-order-success #hm-success-status{grid-column:2;grid-row:1/span 2;align-self:center;margin:0!important;padding:8px 12px!important;background:#efd087!important;color:#10372b!important;border:0!important;white-space:normal;text-align:center}#hm-order-success>p{max-width:100%!important;text-wrap:balance}@media(max-width:520px){#hm-order-success .hm-success-ref{grid-template-columns:1fr;padding:16px!important}#hm-order-success #hm-success-status{grid-column:1;grid-row:auto;justify-self:start}}</style><style id="hm-cart-optional-extras">
+#hm-full-cart .hm-full-recs{box-sizing:border-box;background:#193d31;border:1px solid #50634d;border-radius:18px;padding:18px;margin-top:8px}
+#hm-full-cart .hm-full-recs h2{margin:0 0 5px}
+#hm-full-cart .hm-rec-intro{font-size:14px;color:#d0ddce;margin:0 0 14px}
+#hm-full-cart #hm-rec-feedback{color:#f5d18a;font-size:13px;margin:0 0 10px}
+#hm-full-cart #hm-rec-feedback:empty{display:none}
+#hm-full-cart .hm-full-recs article.hm-size-rec{background:transparent;border:0;border-radius:0;box-shadow:none;padding:10px 0;grid-template-columns:54px minmax(0,1fr) auto}
+#hm-full-cart .hm-full-recs article.hm-size-rec+article{border-top:1px solid #52634b}
+#hm-full-cart .hm-size-rec>.hm-rec-add{background:transparent;color:#f4d58e;border:1px solid #c9a65c;padding:10px 14px;transition:background .2s,color .2s}
+#hm-full-cart .hm-size-rec>.hm-rec-add:hover{background:#efd087;color:#10392b}
+#hm-full-cart .hm-rec-sizes button[aria-pressed=true]{background:#294d3b;color:#f4d58e;border-color:#c9a65c}
+#hm-full-cart .hm-cart-continue{align-self:stretch;margin:0}
+@media(max-width:759px){#hm-full-cart .hm-full-recs article.hm-size-rec{grid-template-columns:48px minmax(0,1fr)}#hm-full-cart .hm-size-rec>.hm-rec-add{grid-column:2;justify-self:start}#hm-full-cart .hm-full-recs{padding:14px}}
+</style></body>
 </html>
