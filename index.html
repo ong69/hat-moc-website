@@ -1103,13 +1103,24 @@ function cartIcon(id){
  svg.classList.add('hm-cart-pack');if(id==='bundle')svg.classList.add('hm-bundle-pack');
  svg.setAttribute('aria-hidden','true');
  svg.setAttribute('viewBox',id==='bundle'?'0 0 1536 1024':id.startsWith('coffee')?'0 0 768 1024':'768 0 768 1024');
+// Clip the source image to its own product region before scaling into the thumbnail.
+ const clip=document.createElementNS(svg.namespaceURI,'clipPath');
+ const clipId='hm-pack-clip-'+(++cartIcon.serial);
+ clip.setAttribute('id',clipId);
+ const rect=document.createElementNS(svg.namespaceURI,'rect');
+ rect.setAttribute('x',id==='bundle'?'0':id.startsWith('coffee')?'0':'768');
+ rect.setAttribute('y','0');rect.setAttribute('width',id==='bundle'?'1536':'768');rect.setAttribute('height','1024');
+ clip.append(rect);svg.append(clip);
+ svg.setAttribute('preserveAspectRatio','xMidYMid meet');
  const image=document.createElementNS(svg.namespaceURI,'image');
  image.setAttribute('href','/assets/products-cutout.png');
  image.setAttribute('width','1536');
  image.setAttribute('height','1024');
+ image.setAttribute('clip-path','url(#'+clipId+')');
  svg.append(image);
  return svg;
 }
+cartIcon.serial=0;
 function renderFullCart(){
  const list=el('hm-full-items');
  if(!list)return;
