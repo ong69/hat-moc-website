@@ -15,9 +15,9 @@ module.exports=async function handler(req,res){
  const body=req.body||{};
  if(body.website)return res.status(200).json({ok:true});
  const name=clean(body.name,100),email=clean(body.email,160),phone=clean(body.phone,40),method=clean(body.method,20),destination=clean(body.destination,150),address=clean(body.address,200),notes=clean(body.notes,500);
- if(name.length<2||!/^\S+@\S+\.\S+$/.test(email)||!phone||!['post','pickup','local'].includes(method)||method!=='pickup'&&(!/\d{4}/.test(destination)||address.length<6))return res.status(400).json({error:'Please complete your contact and delivery details.'});
+ if(name.length<2||!/^\S+@\S+\.\S+$/.test(email)||(!phone&&method!=='pickup')||!['post','pickup','local'].includes(method)||method!=='pickup'&&(!/\d{4}/.test(destination)||address.length<6))return res.status(400).json({error:'Please complete your contact and delivery details.'});
  const items=body.cart;
- if(!Array.isArray(items)||items.length<1||items.length>5)return res.status(400).json({error:'Please add products to your order.'});
+ if(!Array.isArray(items)||items.length<1||items.length>6)return res.status(400).json({error:'Please add products to your order.'});
  let subtotal=0,totalBags=0;const lines=[];
  for(const item of items){if(!item||!Object.hasOwn(prices,item.id)||!Number.isInteger(item.qty)||item.qty<1||item.qty>30)return res.status(400).json({error:'Invalid product selection.'});subtotal+=prices[item.id]*item.qty;totalBags+=item.qty;lines.push(names[item.id]+' × '+item.qty+' — '+money(prices[item.id]*item.qty));}
  if(totalBags>100)return res.status(400).json({error:'Please contact us for a bulk order.'});
